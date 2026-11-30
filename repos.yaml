@@ -94,6 +94,7 @@ targets:
         prettier: true
         node: true
         kubernetes: true
+        cosign: true
         extra-tools: "Bash(helm:*),Bash(kubectl:*),Bash(k3d:*),Bash(ctlptl:*),Bash(docker:*),Bash(curl:*)"
         debug: true
         plugins: |
