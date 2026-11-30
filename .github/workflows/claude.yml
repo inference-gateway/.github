@@ -88,6 +88,10 @@ on:
         description: 'Install the buf CLI (protobuf codegen and linting, e.g. the schemas repo `task a2a-schema-download`)'
         type: boolean
         default: false
+      cosign:
+        description: 'Install cosign and allow Bash(cosign:*) so the run can verify Sigstore bundles (e.g. e2e testing install.sh release verification)'
+        type: boolean
+        default: false
       extra-mcp-servers:
         description: 'JSON object of additional mcpServers merged into --mcp-config'
         type: string
@@ -226,6 +230,12 @@ jobs:
           sudo curl -fsSL -o /usr/local/bin/buf "https://github.com/bufbuild/buf/releases/download/${BUF_VERSION}/buf-Linux-x86_64"
           sudo chmod +x /usr/local/bin/buf
           buf --version
+
+      - name: Install cosign
+        if: inputs.cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: 'v3.1.3'
 
       - name: Set up Go
         if: inputs.language == 'go'
@@ -500,6 +510,7 @@ jobs:
           PRETTIER: ${{ inputs.prettier }}
           ESLINT: ${{ inputs.eslint }}
           BUF: ${{ inputs.buf }}
+          COSIGN: ${{ inputs.cosign }}
           EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
@@ -538,6 +549,7 @@ jobs:
             [ "$PRETTIER" = "true" ] && tools="$tools,Bash(prettier:*)"
             [ "$ESLINT" = "true" ] && tools="$tools,Bash(eslint:*)"
             [ "$BUF" = "true" ] && tools="$tools,Bash(buf:*)"
+            [ "$COSIGN" = "true" ] && tools="$tools,Bash(cosign:*)"
             [ -n "$EXTRA_TOOLS" ]      && tools="$tools,$EXTRA_TOOLS"
           fi
 
