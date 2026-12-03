@@ -110,6 +110,8 @@ targets:
     orchestrators:
       claude:
         prettier: true
+        kubernetes: true
+        extra-tools: "Bash(helm:*),Bash(kubectl:*),Bash(k3d:*),Bash(ctlptl:*),Bash(docker:*),Bash(curl:*)"
         plugins: |
           DietrichGebert/ponytail
       infer:
