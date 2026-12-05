@@ -4,6 +4,8 @@ Roadmap 2026 board (project #8) as you go. Best-effort: on a permission failure 
 update. Use these org-stable ids verbatim:
   - project id `PVT_kwDOC6ve6c4BljlM`, Status field id `PVTSSF_lADOC6ve6c4BljlMzhkP_8Y`
   - Status option ids: In progress `47fc9ee4`, QA `0a18abd7` (Todo `f75ad846`, Done `98236657`)
+Copy each id above verbatim into its own flag. Never compose an id from parts: the project id and
+the field id are separate values, and a glued id fails with "Could not resolve to a node".
 This CI shell disables command substitution `$(...)` and shell variables: run each command, read
 the id it prints, and paste that literal id into the next command - never write `ID=$(...)`.
 

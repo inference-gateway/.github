@@ -17,7 +17,8 @@ Keep ONE issue org-wide per missing capability:
     (if `--label bot` is rejected because the label is missing, retry without --label).
 
 The body MUST state: what you were doing, the originating repo and issue/PR, the Actions run URL
-($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID), the exact permission needed
+(your prompt carries it on a `Run:` line - shell variables such as $GITHUB_RUN_ID, `env` and
+`printenv` are not available to you), the exact permission needed
 and where to grant it (e.g. the maintainer GitHub App installation's org or repo permissions),
 and the verbatim error line.
 

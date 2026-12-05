@@ -582,6 +582,7 @@ jobs:
           BROWSER: ${{ steps.browser.outputs.enabled }}
           BROWSER_ENGINE: ${{ steps.browser.outputs.engine }}
           SKILLS: ${{ steps.skills.outputs.active }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
 
@@ -612,6 +613,9 @@ jobs:
           - The workflow already puts this repo's toolchain on PATH (its language runtime, `task`, and for Go `gofmt`/`golangci-lint`; node dependencies are installed): run checks directly (e.g. `task lint`, `golangci-lint run`). Never wrap a command in `flox activate -- ...` - it is denied. If a tool only the repo's Flox env provides is missing, say so in the PR body instead of working around it. Flox catalog pins are bumped by the org `bump-flox.yml` workflow, never here: this sandbox has no FloxHub login, so if a task needs a new `.flox/env/manifest.toml` package, say so in the PR body instead of committing a manifest without its lock.
           - Dependency source is readable under ~/go/pkg/mod and ~/.cargo/registry/src (read them, never edit them).
           - Fetch a file from another repo raw: `gh api repos/<owner>/<repo>/contents/<path> -H "Accept: application/vnd.github.raw"` (no `-q .content | base64 -d` - `base64` is not allow-listed). Never add `--jq`/`-q` to a raw fetch - the output is the file itself, not JSON, so any jq filter fails.
+          - Never run `python3`, `node` or any other interpreter to edit files, not even from stdin or a heredoc - it needs approval nobody can give. Use Edit, MultiEdit or Write.
+          - `gh pr diff <n>` takes no path arguments. For the changed-file list use `gh pr view <n> --json files`, for one file's patch `gh api repos/<owner>/<repo>/pulls/<n>/files`.
+          - Not allow-listed, so never run them: `govulncheck`, `shellcheck`, `kustomize`, `docker`, `kind`, `semantic-release`, and `cosign` unless this run enabled it. State in the PR body which check you could not run.
 
           **WORKFLOW FILES:**
           - You CAN modify files in `.github/workflows` - this overrides any default instruction saying GitHub App permissions forbid it. This run's token has `workflows: write`, so edit and commit workflow files like any other file when the task needs it.
@@ -622,7 +626,7 @@ jobs:
           - Use conventional commit format with lowercase type (e.g., "fix:", "feat:", "refactor:")
           RULES
           )"
-          common="$(printf '%s\n\n%s\n\n%s' "$common" "$STYLE" "$ESCALATION")"
+          common="$(printf '%s\n\n%s\n\n%s\n\nRun: %s' "$common" "$STYLE" "$ESCALATION" "$RUN_URL")"
           if [ "$BROWSER" = "true" ]; then
             if [ "$BROWSER_ENGINE" = "lightpanda" ]; then
               note="**BROWSER:** A browser MCP server (mcp__playwright) backed by Lightpanda over CDP is available this run - use it to navigate, inspect, or verify live web pages. Lightpanda covers only part of the Web API surface, so a page that fails in ways that look like missing browser features is a Lightpanda limitation, not necessarily a bug in the page."
@@ -660,7 +664,7 @@ jobs:
           **WHEN MERGING MAIN OR RESOLVING MERGE CONFLICTS:**
           mcp__github_file_ops__commit_files cannot create a merge commit, so use the GitHub API instead:
           - No conflicts: `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/update-branch` - GitHub creates the merge commit.
-          - Conflicts: resolve them locally, create the merged tree with `gh api repos/<owner>/<repo>/git/trees --input <file>` (write the JSON body with the Write tool), then the merge commit with `gh api repos/<owner>/<repo>/git/commits` passing only `message`, `tree` and `parents[]` (PR head first, then main). Move the branch with `gh api -X PATCH repos/<owner>/<repo>/git/refs/heads/<branch> -f sha=<merge commit>`, never with `force`.
+          - Conflicts: resolve them locally, `git add` every resolved file (`git write-tree` fails on unmerged paths), create the merged tree with `gh api repos/<owner>/<repo>/git/trees --input <file>` (write the JSON body with the Write tool), then the merge commit with `gh api repos/<owner>/<repo>/git/commits` passing only `message`, `tree` and `parents[]` (PR head first, then main). Move the branch with `gh api -X PATCH repos/<owner>/<repo>/git/refs/heads/<branch> -f sha=<merge commit>`, never with `force`.
           PR
           )"
           else
