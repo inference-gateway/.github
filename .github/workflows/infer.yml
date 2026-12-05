@@ -352,11 +352,11 @@ jobs:
             rust)             patterns="$patterns,^cargo( .*)?$,^rustup( .*)?$,^rustc( .*)?$" ;;
             python)           patterns="$patterns,^python( .*)?$,^python3( .*)?$" ;;
             typescript|node)  patterns="$patterns,^node( .*)?$,^npm( .*)?$,^pnpm( .*)?$,^npx( .*)?$,^prettier( .*)?$" ;;
-            bun)              patterns="$patterns,^bun install( .*)?$,^bun add( .*)?$,^bun remove( .*)?$,^bun update( .*)?$,^bun run( .*)?$,^bun test( .*)?$,^bun build( .*)?$" ;;
+            bun)              patterns="$patterns,^bun install( .*)?$,^bun add( .*)?$,^bun remove( .*)?$,^bun update( .*)?$,^bun run( .*)?$,^bun test( .*)?$,^bun build( .*)?$,^bunx prettier( .*)?$" ;;
           esac
           [ "$NODE" = "true" ]         && patterns="$patterns,^node( .*)?$,^npm( .*)?$,^pnpm( .*)?$,^npx( .*)?$,^prettier( .*)?$"
           [ "$MARKDOWNLINT" = "true" ] && patterns="$patterns,^node( .*)?$,^npm( .*)?$,^pnpm( .*)?$,^npx( .*)?$,^prettier( .*)?$,^markdownlint( .*)?$"
-          [ "$PRETTIER" = "true" ] && patterns="$patterns,^prettier( .*)?$"
+          [ "$PRETTIER" = "true" ] && patterns="$patterns,^prettier( .*)?$,^bunx prettier( .*)?$"
           [ "$ESLINT" = "true" ] && patterns="$patterns,^eslint( .*)?$"
           [ "$K3D" = "true" ] && patterns="$patterns,^k3d( .*)?$,^kubectl( .*)?$,^helm( .*)?$"
           patterns="$patterns,^gh issue create( .*)?$,^gh issue edit( .*)?$,^gh issue comment( .*)?$,^gh pr create( .*)?$,^gh project (item-add|item-edit)( .*)?$,^flox activate( -- true)?$"
@@ -426,6 +426,7 @@ jobs:
           ESCALATION: ${{ steps.instr.outputs.escalation }}
           BROWSER: ${{ steps.browser.outputs.enabled }}
           BROWSER_ENGINE: ${{ steps.browser.outputs.engine }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = "issues" ] || { [ "$EVENT" = "issue_comment" ] && [ "$IS_PR_COMMENT" != "true" ]; }; then
@@ -433,6 +434,7 @@ jobs:
           else
             text="$(printf '%s\n\n%s\n\n%s\n\n%s\n\n%s' "$FOLLOWUPS" "$STYLE" "$RELEASES" "$SANDBOX" "$ESCALATION")"
           fi
+          text="$(printf '%s\n\nRun: %s' "$text" "$RUN_URL")"
           if [ "$BROWSER" = "true" ]; then
             if [ "$BROWSER_ENGINE" = "lightpanda" ]; then
               note="**BROWSER:** A browser automation A2A agent (browser-agent, engine: lightpanda) is running alongside this task - use its tools to navigate and inspect live web pages. Lightpanda has no graphical rendering (no screenshots) and covers only part of the Web API surface, so a page failing in ways that look like missing browser features is a Lightpanda limitation, not necessarily a bug in the page."
@@ -457,6 +459,10 @@ jobs:
           esac
           echo "Demo recording for ${ACTOR} (permission: ${permission}): $enabled"
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
+      - name: Create the Go module cache
+        if: inputs.language == 'go'
+        run: mkdir -p "$HOME/go/pkg/mod"
 
       - name: Run Infer Agent
         id: infer
@@ -494,6 +500,7 @@ jobs:
             api.github.com
             private-user-images.githubusercontent.com
             objects.githubusercontent.com
+            release-assets.githubusercontent.com
             user-images.githubusercontent.com
             docs.rs
             crates.io

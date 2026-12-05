@@ -14,3 +14,7 @@ the PR body instead of committing a manifest without its lock. Never hand-edit t
 Long builds and tests (a cold `go build`, `cargo test`, `task precommit:run`) can outlive the Bash timeout: run them
 with `detached: true` and poll with `Wait` - `BashOutput` needs an approval nobody can give in CI, so never call it.
 Never add `--jq`/`-q` to a `gh api .../contents/<path>` fetch with the raw media type - the output is the file, not JSON.
+After a formatter runs or an edit in a batch fails, re-read the file before the next Edit call: the
+later edits in the batch matched text that has already moved.
+Memory `write` needs name, description, type and content, all non-empty.
+When the repo uses bun, format with `bunx prettier --write <file>`: bare `prettier` is not installed.
