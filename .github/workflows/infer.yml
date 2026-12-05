@@ -220,6 +220,7 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
 
       - name: Checkout PR head branch
         if: >
@@ -307,7 +308,7 @@ jobs:
         with:
           node-version: 'lts/*'
 
-      # --ignore-scripts: PR-comment runs install from the PR head and the checkout persists the App token.
+      # --ignore-scripts: PR-comment runs install from the PR head while the action's github-token is in the run's environment.
       - name: Install node dependencies
         if: hashFiles('pnpm-lock.yaml', 'package-lock.json') != ''
         run: |
@@ -459,7 +460,7 @@ jobs:
 
       - name: Run Infer Agent
         id: infer
-        uses: inference-gateway/infer-action@v0.59.13
+        uses: inference-gateway/infer-action@v0.60.0
         env:
           GOTOOLCHAIN: auto
           INFER_TOOLS_BASH_TIMEOUT: "600"
