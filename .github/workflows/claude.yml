@@ -202,7 +202,7 @@ jobs:
           repo-token: ${{ steps.app-token.outputs.token }}
 
       - name: Install Flox
-        uses: flox/install-flox-action@v2.7.0
+        uses: flox/install-flox-action@v2.8.0
         with:
           floxhub-token: ${{ secrets.FLOXHUB_TOKEN }}
 
@@ -254,7 +254,7 @@ jobs:
 
       - name: Set up Rust
         if: inputs.language == 'rust'
-        uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+        uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
         with:
           components: clippy, rustfmt
 
@@ -755,7 +755,7 @@ jobs:
 
       - name: Run Claude Code
         id: claude
-        uses: anthropics/claude-code-action@v1.0.296
+        uses: anthropics/claude-code-action@v1.0.298
         env:
           GOTOOLCHAIN: auto
         with:
